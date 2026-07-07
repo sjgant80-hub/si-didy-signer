@@ -1,0 +1,17 @@
+{
+  "name": "si-didy-signer",
+  "version": "1.0.0",
+  "description": "Konomi identity binding for every outbound Claude call · NiceAssOS L1",
+  "type": "module",
+  "main": "si-didy-signer.js",
+  "bin": {
+    "si-didy-verifier": "verifier-server.mjs"
+  },
+  "scripts": {
+    "start": "node verifier-server.mjs",
+    "verify-selftest": "node -e \"import('./si-didy-signer.js').then(async ({SiDidySigner}) => { const s = new SiDidySigner({source:'file'}); await s.loadKey(); const w = await s.wrap({method:'POST', body:'{\\\"ok\\\":1}'}); const v = await s.verifyWrapped({method:'POST', headers:w.headers, bodyStr:w.body}); console.log(v); })\""
+  },
+  "author": "Simon Gant / AI-Native Solutions",
+  "license": "MIT",
+  "engines": { "node": ">=18" }
+}

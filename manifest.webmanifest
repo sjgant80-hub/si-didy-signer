@@ -1,0 +1,13 @@
+{
+  "name": "si-didy-signer",
+  "short_name": "si-didy-signer",
+  "description": "Konomi identity binding for every outbound Claude call",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0a0f",
+  "theme_color": "#8b1a1a",
+  "icons": [
+    { "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230b0a0f'/><text x='32' y='42' text-anchor='middle' font-size='36' fill='%23b8974a'>◊</text></svg>", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

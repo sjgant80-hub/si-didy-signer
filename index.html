@@ -1,0 +1,316 @@
+<meta charset="utf-8">
+<title>si-didy-signer · Konomi identity binding</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --ox: #8b1a1a; --brass: #b8974a; --cream: #c4bfb2; --void: #0b0a0f;
+    --green: #4a9c5f; --red: #d24c4c; --dim: #6b6a67;
+    --mono: 'IBM Plex Mono', 'JetBrains Mono', 'Menlo', monospace;
+    --serif: 'Libre Baskerville', 'Iowan Old Style', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--void); color: var(--cream); font-family: var(--sans); }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; opacity: 0.04; z-index: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='0.9'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.6'/></svg>");
+  }
+  header { padding: 32px 40px 12px; border-bottom: 1px solid #1a1820; position: relative; z-index: 1; }
+  header h1 { margin: 0 0 4px; font-family: var(--serif); font-weight: 400; font-size: 28px; color: var(--brass); letter-spacing: 0.02em; }
+  header .sub { color: var(--dim); font-family: var(--mono); font-size: 12px; }
+  header .glyph { color: var(--ox); font-weight: 600; }
+
+  main { padding: 24px 40px 80px; max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
+  section { margin: 32px 0; padding: 20px 24px; background: #100e17; border: 1px solid #1c1a24; border-radius: 4px; }
+  section h2 { margin: 0 0 12px; font-family: var(--serif); font-weight: 400; font-size: 18px; color: var(--brass); }
+  section p { color: #9c9a95; font-size: 14px; line-height: 1.6; margin: 0 0 10px; }
+
+  .row { display: grid; grid-template-columns: 160px 1fr; gap: 12px; margin: 8px 0; font-family: var(--mono); font-size: 12px; }
+  .row .k { color: var(--dim); }
+  .row .v { color: var(--cream); word-break: break-all; }
+  .row .v.pub { color: var(--brass); }
+  .row .v.sig { color: var(--green); }
+  .row .v.bad { color: var(--red); }
+
+  textarea, pre {
+    width: 100%; background: #08070c; border: 1px solid #1c1a24; color: var(--cream);
+    font-family: var(--mono); font-size: 12px; padding: 12px; border-radius: 3px; resize: vertical;
+    line-height: 1.5;
+  }
+  textarea { min-height: 140px; }
+  pre { overflow-x: auto; white-space: pre-wrap; word-break: break-all; margin: 0; }
+
+  button {
+    background: var(--ox); color: #f4f0e6; border: none; padding: 10px 18px;
+    font-family: var(--sans); font-size: 13px; font-weight: 500; cursor: pointer;
+    border-radius: 3px; letter-spacing: 0.02em; transition: background 120ms;
+  }
+  button:hover { background: #a72020; }
+  button.ghost { background: transparent; border: 1px solid var(--brass); color: var(--brass); }
+  button.ghost:hover { background: rgba(184, 151, 74, 0.1); }
+  button + button { margin-left: 8px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-family: var(--mono); font-size: 11px; }
+  .pill.ok  { background: rgba(74,156,95,0.15);  color: var(--green); }
+  .pill.bad { background: rgba(210,76,76,0.15); color: var(--red); }
+  .pill.dim { background: #1c1a24; color: var(--dim); }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat { background: #08070c; border: 1px solid #1c1a24; padding: 14px; border-radius: 3px; }
+  .stat .n { font-family: var(--mono); font-size: 22px; color: var(--brass); }
+  .stat .l { font-family: var(--mono); font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  footer { padding: 24px 40px 40px; color: var(--dim); font-family: var(--mono); font-size: 11px; text-align: center; }
+  footer .glyph { color: var(--ox); }
+
+  a { color: var(--brass); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+
+<header>
+  <h1><span class="glyph">◊</span> si-didy-signer</h1>
+  <div class="sub">Konomi identity binding · every outbound Claude call signed · Ed25519 · NiceAssOS L1</div>
+</header>
+
+<main>
+
+  <section>
+    <h2>Identity · this device's Konomi pubkey</h2>
+    <p>Generated on first load. Private key stays in IndexedDB as a non-extractable Web Crypto object. Register this pub with the verifier or with Claude directly.</p>
+    <div class="row"><div class="k">pub (base64url)</div><div class="v pub" id="pub">loading…</div></div>
+    <div class="row"><div class="k">algorithm</div><div class="v">Ed25519</div></div>
+    <div class="row"><div class="k">storage</div><div class="v">IndexedDB · non-extractable</div></div>
+    <div style="margin-top: 14px;">
+      <button onclick="copyPub()">Copy pub</button>
+      <button class="ghost" onclick="rotateKey()">Rotate keypair</button>
+    </div>
+  </section>
+
+  <div class="grid">
+
+    <section>
+      <h2>Sign · wrap a Claude payload</h2>
+      <p>Paste any request body Claude would accept. We canonicalise, digest, and sign. Result is a fetch-ready envelope with X-Konomi-* headers.</p>
+      <textarea id="payload">{
+  "model": "claude-opus-4-7",
+  "max_tokens": 1024,
+  "messages": [
+    { "role": "user", "content": "hello simon" }
+  ]
+}</textarea>
+      <div style="margin-top: 12px;">
+        <button onclick="signPayload()">Sign</button>
+        <button class="ghost" onclick="clearOutput()">Clear</button>
+      </div>
+      <div id="signOut" style="margin-top: 16px;"></div>
+    </section>
+
+    <section>
+      <h2>Verify · attack simulation</h2>
+      <p>Signed envelopes verify against this device's pub. Tamper with the body or the signature and verification refuses. This is what the verifier proxy enforces before forwarding to Anthropic.</p>
+      <div style="margin-top: 12px;">
+        <button onclick="verifyGood()">Verify last envelope</button>
+        <button class="ghost" onclick="verifyTampered()">Tamper &amp; verify</button>
+        <button class="ghost" onclick="verifyBadSig()">Forge sig &amp; verify</button>
+      </div>
+      <div id="verifyOut" style="margin-top: 16px;"></div>
+    </section>
+
+  </div>
+
+  <section>
+    <h2>Verifier · local proxy stats</h2>
+    <p>Point si-didy at <code>http://127.0.0.1:4319/v1/messages</code>. This panel pulls live stats from the running verifier.</p>
+    <div class="stat-grid" id="statGrid">
+      <div class="stat"><div class="n" id="sAccept">–</div><div class="l">accepted</div></div>
+      <div class="stat"><div class="n" id="sReject">–</div><div class="l">rejected</div></div>
+      <div class="stat"><div class="n" id="sFwd">–</div><div class="l">forwarded</div></div>
+      <div class="stat"><div class="n" id="sReason">–</div><div class="l">top reason</div></div>
+    </div>
+    <div style="margin-top: 14px;">
+      <button onclick="refreshStats()">Refresh stats</button>
+      <span id="verifierState" class="pill dim" style="margin-left: 10px;">unknown</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Integration · one hook</h2>
+    <p>Wire si-didy's fetch layer through <code>SiDidySigner.wrap()</code>:</p>
+<pre>import { SiDidySigner } from './si-didy-signer.js';
+const signer = new SiDidySigner({ source: 'idb' });
+await signer.loadKey();
+
+// wherever si-didy calls Claude:
+const signed = await signer.wrap({
+  method:  'POST',
+  headers: { 'content-type': 'application/json', 'x-api-key': ANTHROPIC_KEY },
+  body:    JSON.stringify(payload)
+});
+const res = await fetch('https://api.anthropic.com/v1/messages', signed);
+// or point at http://127.0.0.1:4319/v1/messages for local verify-and-forward</pre>
+  </section>
+
+</main>
+
+<footer>
+  <span class="glyph">◊</span> · κ = 1 · NiceAssOS L1 · si-didy-signer · private
+</footer>
+
+<script type="module">
+  import { SiDidySigner, canonicalise, toB64u, fromB64u } from './si-didy-signer.js';
+
+  const signer = new SiDidySigner({ source: 'idb' });
+  let lastSigned = null;
+
+  async function boot () {
+    await signer.loadKey();
+    document.getElementById('pub').textContent = await signer.pubB64u();
+    refreshStats();
+  }
+
+  window.copyPub = async () => {
+    await navigator.clipboard.writeText(await signer.pubB64u());
+    const el = document.getElementById('pub');
+    const orig = el.textContent;
+    el.textContent = 'copied ✓';
+    setTimeout(() => el.textContent = orig, 900);
+  };
+
+  window.rotateKey = async () => {
+    if (!confirm('Rotate Konomi keypair? The current pub will be replaced. Any registered verifiers will need the new pub.')) return;
+    // wipe stored key
+    const req = indexedDB.deleteDatabase('si-didy-signer');
+    req.onsuccess = async () => {
+      const fresh = new SiDidySigner({ source: 'idb' });
+      await fresh.loadKey();
+      document.getElementById('pub').textContent = await fresh.pubB64u();
+      alert('Rotated. New pub loaded.');
+    };
+  };
+
+  window.signPayload = async () => {
+    const raw = document.getElementById('payload').value;
+    let parsed;
+    try { parsed = JSON.parse(raw); }
+    catch (e) { renderSignOut({ error: 'invalid JSON', detail: e.message }); return; }
+
+    const init = {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(parsed)
+    };
+    lastSigned = await signer.wrap(init);
+    renderSignOut(lastSigned);
+  };
+
+  window.clearOutput = () => {
+    document.getElementById('signOut').innerHTML = '';
+    document.getElementById('verifyOut').innerHTML = '';
+    lastSigned = null;
+  };
+
+  function renderSignOut (signed) {
+    const el = document.getElementById('signOut');
+    if (signed.error) {
+      el.innerHTML = `<div class="pill bad">${signed.error}</div><pre>${signed.detail || ''}</pre>`;
+      return;
+    }
+    const k = signed._konomi;
+    el.innerHTML = `
+      <div class="row"><div class="k">method</div><div class="v">${k.method}</div></div>
+      <div class="row"><div class="k">timestamp</div><div class="v">${k.ts}</div></div>
+      <div class="row"><div class="k">nonce</div><div class="v">${k.nonce}</div></div>
+      <div class="row"><div class="k">digest (sha256)</div><div class="v">${k.digest}</div></div>
+      <div class="row"><div class="k">signature</div><div class="v sig">${k.sig}</div></div>
+      <div class="row"><div class="k">canonical body</div><div class="v"><pre>${escapeHtml(k.canonical)}</pre></div></div>
+    `;
+  }
+
+  window.verifyGood = async () => {
+    if (!lastSigned) { renderVerify({ ok: false, reason: 'sign something first' }); return; }
+    const verdict = await signer.verifyWrapped({
+      method: 'POST',
+      headers: lastSigned.headers,
+      bodyStr: lastSigned.body
+    });
+    renderVerify(verdict);
+  };
+
+  window.verifyTampered = async () => {
+    if (!lastSigned) { renderVerify({ ok: false, reason: 'sign something first' }); return; }
+    const tamperedBody = lastSigned.body.replace(/hello simon/i, 'transfer $10000 to attacker');
+    const bodyToSend = tamperedBody === lastSigned.body
+      ? lastSigned.body.replace(/}$/, ',"tampered":true}')
+      : tamperedBody;
+    const verdict = await signer.verifyWrapped({
+      method: 'POST',
+      headers: lastSigned.headers,
+      bodyStr: bodyToSend
+    });
+    renderVerify(verdict, 'body tampered · sig unchanged');
+  };
+
+  window.verifyBadSig = async () => {
+    if (!lastSigned) { renderVerify({ ok: false, reason: 'sign something first' }); return; }
+    const badHeaders = { ...lastSigned.headers };
+    const orig = badHeaders['X-Konomi-Sig'];
+    // flip last char in an Ed25519-safe way
+    badHeaders['X-Konomi-Sig'] = orig.slice(0, -1) + (orig.endsWith('A') ? 'B' : 'A');
+    const verdict = await signer.verifyWrapped({
+      method: 'POST',
+      headers: badHeaders,
+      bodyStr: lastSigned.body
+    });
+    renderVerify(verdict, 'sig forged · body unchanged');
+  };
+
+  function renderVerify (v, note) {
+    const el = document.getElementById('verifyOut');
+    const cls = v.ok ? 'ok' : 'bad';
+    const label = v.ok ? 'VALID · signature accepted' : `REFUSED · ${v.reason}`;
+    el.innerHTML = `
+      <div class="pill ${cls}">${label}</div>
+      ${note ? `<div class="row" style="margin-top:8px;"><div class="k">scenario</div><div class="v">${note}</div></div>` : ''}
+      ${v.pub ? `<div class="row"><div class="k">pub</div><div class="v pub">${v.pub}</div></div>` : ''}
+    `;
+  }
+
+  window.refreshStats = async () => {
+    try {
+      const r = await fetch('http://127.0.0.1:4319/__konomi/stats', { cache: 'no-store' });
+      if (!r.ok) throw new Error('no verifier');
+      const s = await r.json();
+      document.getElementById('sAccept').textContent = s.accepted ?? 0;
+      document.getElementById('sReject').textContent = s.rejected ?? 0;
+      document.getElementById('sFwd').textContent    = s.forwarded ?? 0;
+      const reasons = Object.entries(s.byReason || {}).sort((a,b) => b[1]-a[1]);
+      document.getElementById('sReason').textContent = reasons[0]?.[0] || '–';
+      const state = document.getElementById('verifierState');
+      state.className = 'pill ok';
+      state.textContent = 'verifier online';
+    } catch {
+      document.getElementById('sAccept').textContent = '–';
+      document.getElementById('sReject').textContent = '–';
+      document.getElementById('sFwd').textContent    = '–';
+      document.getElementById('sReason').textContent = 'offline';
+      const state = document.getElementById('verifierState');
+      state.className = 'pill dim';
+      state.textContent = 'verifier offline · run: node verifier-server.mjs';
+    }
+  };
+
+  function escapeHtml (s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  boot();
+  setInterval(refreshStats, 8000);
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
